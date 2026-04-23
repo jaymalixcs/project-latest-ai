@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% block title %}Report – HeartCare AI{% endblock %}
+{% block content %}
+<div class="container section-py">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h1 class="section-heading gradient-text mb-1">Cardiac Risk Report</h1>
+      <p class="text-muted mb-0">Report ID: <code>RPT-{{ '%05d'|format(pred.id) }}</code></p>
+    </div>
+    <a href="{{ url_for('report.download', pred_id=pred.id) }}" class="btn btn-primary">
+      <i class="bi bi-file-earmark-pdf me-2"></i>Download PDF
+    </a>
+  </div>
+
+  <!-- Risk Banner -->
+  <div class="{% if pred.final_prediction == 1 %}risk-banner-high{% else %}risk-banner-low{% endif %} text-center p-4 mb-4">
+    <div class="mb-2">
+      <i class="bi {{ info.risk_icon }} {% if pred.final_prediction == 1 %}text-danger{% else %}text-success{% endif %}" style="font-size:3rem;"></i>
+    </div>
+    <h2 class="{% if pred.final_prediction == 1 %}risk-value-high{% else %}risk-value-low{% endif %} mb-1">{{ pred.risk_level }}</h2>
+    <p class="text-muted mb-0">Confidence: <strong>{{ "%.1f"|format(pred.confidence) }}%</strong></p>
+    <small class="text-muted">{{ pred.created_at.strftime('%Y-%m-%d %H:%M UTC') }}</small>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+
+      <!-- Model Results -->
+      <div class="hc-card mb-4">
+        <div class="card-header"><i class="bi bi-cpu me-2 text-primary"></i>Model-Wise Predictions</div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table hc-table mb-0">
+              <thead><tr><th>Model</th><th class="text-center">Prediction</th><th class="text-center">Confidence</th></tr></thead>
+              <tbody>
+                {% for mname, mval in mres.items() %}
+                <tr>
+                  <td class="fw-semibold">{{ mname }}</td>
+                  <td class="text-center">
+                    <span class="badge {% if mval.prediction == 1 %}bg-danger{% else %}bg-success{% endif %}">
+                      {% if mval.prediction == 1 %}Heart Disease{% else %}No Disease{% endif %}
+                    </span>
+                  </td>
+                  <td class="text-center">
+                    {% if mval.confidence %}{{ "%.1f"|format(mval.confidence) }}%{% else %}N/A{% endif %}
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contributing Factors -->
+      <div class="row g-4 mb-4">
+        <div class="col-md-6">
+          <div class="hc-card h-100">
+            <div class="card-header text-danger"><i class="bi bi-exclamation-triangle me-2"></i>Contributing Factors</div>
+            <div class="card-body">
+              <ul class="list-unstyled mb-0">
+                {% for c in info.get('causes', []) %}
+                <li class="d-flex gap-2 mb-2"><i class="bi bi-dot text-danger fs-5 flex-shrink-0"></i><span class="small">{{ c }}</span></li>
+                {% endfor %}
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="hc-card h-100">
+            <div class="card-header text-success"><i class="bi bi-shield-check me-2"></i>Prevention Steps</div>
+            <div class="card-body">
+              <ul class="list-unstyled mb-0">
+                {% for s in info.get('prevention', []) %}
+                <li class="d-flex gap-2 mb-2"><i class="bi bi-check-circle-fill text-success flex-shrink-0"></i><span class="small">{{ s }}</span></li>
+                {% endfor %}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Next Actions -->
+      <div class="hc-card">
+        <div class="card-header"><i class="bi bi-list-check me-2 text-primary"></i>Recommended Actions</div>
+        <div class="card-body">
+          {% for a in info.get('next_actions', []) %}
+          <div class="d-flex gap-3 mb-2">
+            <span class="badge bg-primary flex-shrink-0" style="width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:.7rem;">{{ loop.index }}</span>
+            <span class="small">{{ a }}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <!-- Patient Info -->
+      <div class="hc-card mb-4">
+        <div class="card-header"><i class="bi bi-person me-2 text-primary"></i>Patient</div>
+        <div class="card-body small">
+          <dl class="row mb-0">
+            <dt class="col-5 text-muted">Name</dt><dd class="col-7 fw-semibold">{{ pred.patient_name }}</dd>
+            <dt class="col-5 text-muted">Age</dt><dd class="col-7">{{ inp.get('age', '—') }} years</dd>
+            <dt class="col-5 text-muted">Sex</dt><dd class="col-7">{% if inp.get('sex') == 1 %}Male{% else %}Female{% endif %}</dd>
+          </dl>
+        </div>
+      </div>
+
+      <!-- Feature Summary -->
+      <div class="hc-card mb-4">
+        <div class="card-header"><i class="bi bi-clipboard2 me-2 text-primary"></i>Input Features</div>
+        <div class="card-body p-0">
+          <table class="table hc-table small mb-0">
+            <tbody>
+              {% for k, v in inp.items() %}
+              <tr>
+                <td class="text-muted py-1 ps-3">{{ feature_labels.get(k, (k,))[0] }}</td>
+                <td class="fw-semibold py-1 pe-3">{{ v }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Assigned Doctor -->
+      {% if assigned_doc %}
+      <div class="hc-card">
+        <div class="card-header"><i class="bi bi-person-badge me-2 text-primary"></i>Physician</div>
+        <div class="card-body text-center">
+          <div class="doctor-avatar mx-auto mb-2" style="width:56px;height:56px;font-size:1.3rem;">
+            <i class="bi bi-person-fill"></i>
+          </div>
+          <h6 class="fw-bold mb-1">{{ assigned_doc.name }}</h6>
+          <p class="text-muted small mb-2">{{ assigned_doc.specialization }}</p>
+          <p class="text-muted small mb-0">{{ assigned_doc.hospital }}</p>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="alert mt-4" style="background:rgba(255,193,7,0.1);border:1px solid rgba(255,193,7,0.3);border-radius:12px;">
+    <i class="bi bi-exclamation-triangle text-warning me-2"></i>
+    <strong>Disclaimer:</strong> This is an AI-generated report for informational purposes only. Not a medical diagnosis. Consult a physician.
+  </div>
+</div>
+{% endblock %}

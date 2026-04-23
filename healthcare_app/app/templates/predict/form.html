@@ -1,0 +1,247 @@
+{% extends "base.html" %}
+{% block title %}Cardiac Risk Prediction – HeartCare AI{% endblock %}
+{% block content %}
+<div class="container section-py">
+  <div class="text-center mb-5">
+    <div class="hero-badge mx-auto mb-3"><i class="bi bi-activity me-2"></i>AI Prediction Engine</div>
+    <h1 class="section-heading gradient-text">Cardiac Risk Assessment</h1>
+    <p class="section-sub">Fill in the patient's clinical data to get predictions from all 6 ML models</p>
+  </div>
+
+  <form id="prediction-form" method="POST" action="{{ url_for('predict.predict_result') }}" novalidate>
+    <div class="row g-4">
+
+      <!-- Left: Patient info + Clinical Data -->
+      <div class="col-lg-8">
+
+        <!-- Patient Information -->
+        <div class="hc-card mb-4">
+          <div class="card-header"><i class="bi bi-person-fill me-2 text-primary"></i>Patient Information</div>
+          <div class="card-body">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label">Patient Name <span class="text-danger">*</span></label>
+                <input type="text" name="patient_name" class="form-control" placeholder="Full name" required />
+              </div>
+              <div class="col-md-3">
+                <label class="form-label">Age (years) <span class="text-danger">*</span></label>
+                <select name="age" class="form-select" required>
+                  {% for age in [20, 30, 40, 50, 60, 70, 80, 90] %}
+                  <option value="{{ age }}" {% if age == 50 %}selected{% endif %}>{{ age }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label">Sex <span class="text-danger">*</span></label>
+                <select name="sex" class="form-select" required>
+                  <option value="1">Male</option>
+                  <option value="0">Female</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Assign Doctor</label>
+                <select name="doctor_id" class="form-select">
+                  <option value="">-- Select Doctor --</option>
+                  {% for doc in doctors %}
+                  <option value="{{ doc.id }}">{{ doc.name }} ({{ doc.specialization }})</option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Clinical Parameters -->
+        <div class="hc-card mb-4">
+          <div class="card-header"><i class="bi bi-clipboard2-pulse me-2 text-primary"></i>Clinical Parameters</div>
+          <div class="card-body">
+            <div class="row g-3">
+
+              <!-- Chest Pain Type -->
+              <div class="col-md-4">
+                <label class="form-label" data-bs-toggle="tooltip" title="Type of chest pain experienced by the patient">
+                  Chest Pain Type (cp) <i class="bi bi-question-circle text-muted"></i>
+                </label>
+                <select name="cp" class="form-select" required>
+                  <option value="0">0 – Typical Angina</option>
+                  <option value="1">1 – Atypical Angina</option>
+                  <option value="2">2 – Non-anginal Pain</option>
+                  <option value="3">3 – Asymptomatic</option>
+                </select>
+              </div>
+
+              <!-- Resting BP -->
+              <div class="col-md-4">
+                <label class="form-label">Resting BP (trestbps) <small class="text-muted">mm Hg</small></label>
+                <select name="trestbps" class="form-select" required>
+                  {% for bp in [60, 80, 100, 120, 140, 160, 180, 200, 220] %}
+                  <option value="{{ bp }}" {% if bp == 120 %}selected{% endif %}>{{ bp }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+
+              <!-- Cholesterol -->
+              <div class="col-md-4">
+                <label class="form-label">Cholesterol (chol) <small class="text-muted">mg/dl</small></label>
+                <select name="chol" class="form-select" required>
+                  {% for c in range(100, 625, 25) %}
+                  <option value="{{ c }}" {% if c == 250 %}selected{% endif %}>{{ c }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+
+              <!-- Heart Rate Level -->
+              <div class="col-md-4">
+                <label class="form-label">Heart Rate Level</label>
+                <select name="heart_rate_level" class="form-select" required>
+                  <option value="0">0 – Low</option>
+                  <option value="1">1 – Normal</option>
+                  <option value="2" selected>2 – High</option>
+                </select>
+              </div>
+
+              <!-- Fasting Blood Sugar -->
+              <div class="col-md-4">
+                <label class="form-label">Fasting Blood Sugar (fbs)</label>
+                <select name="fbs" class="form-select">
+                  <option value="0">0 – Normal (≤120 mg/dl)</option>
+                  <option value="1">1 – High (>120 mg/dl)</option>
+                </select>
+              </div>
+
+              <!-- Resting ECG -->
+              <div class="col-md-4">
+                <label class="form-label">Resting ECG (restecg)</label>
+                <select name="restecg" class="form-select">
+                  <option value="0">0 – Normal</option>
+                  <option value="1">1 – ST Abnormality</option>
+                  <option value="2">2 – LV Hypertrophy</option>
+                </select>
+              </div>
+
+              <!-- Max Heart Rate -->
+              <div class="col-md-4">
+                <label class="form-label">Max Heart Rate (thalachh) <small class="text-muted">bpm</small></label>
+                <select name="thalachh" class="form-select" required>
+                  {% for hr in range(40, 230, 10) %}
+                  <option value="{{ hr }}" {% if hr == 150 %}selected{% endif %}>{{ hr }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+
+              <!-- Exercise Angina -->
+              <div class="col-md-4">
+                <label class="form-label">Exercise-Induced Angina (exang)</label>
+                <select name="exang" class="form-select">
+                  <option value="0">0 – No</option>
+                  <option value="1">1 – Yes</option>
+                </select>
+              </div>
+
+              <!-- ST Depression -->
+              <div class="col-md-4">
+                <label class="form-label">ST Depression (oldpeak)</label>
+                <select name="oldpeak" class="form-select">
+                  {% for op in [0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0, 5.5, 6.0, 6.5] %}
+                  <option value="{{ op }}" {% if op == 1.0 %}selected{% endif %}>{{ op }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+
+              <!-- Slope -->
+              <div class="col-md-4">
+                <label class="form-label">ST Slope (slope)</label>
+                <select name="slope" class="form-select">
+                  <option value="0">0 – Upsloping</option>
+                  <option value="1" selected>1 – Flat</option>
+                  <option value="2">2 – Downsloping</option>
+                  <option value="3">3 – Other</option>
+                </select>
+              </div>
+
+              <!-- CA -->
+              <div class="col-md-4">
+                <label class="form-label">Major Vessels (ca)</label>
+                <select name="ca" class="form-select">
+                  {% for ca in range(5) %}
+                  <option value="{{ ca }}">{{ ca }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+
+              <!-- Thal -->
+              <div class="col-md-4">
+                <label class="form-label">Thalassemia (thal)</label>
+                <select name="thal" class="form-select">
+                  <option value="0">0 – Normal</option>
+                  <option value="1">1 – Fixed Defect</option>
+                  <option value="2" selected>2 – Reversible Defect</option>
+                  <option value="3">3 – Other</option>
+                  <option value="6">6 – Thalassemia Type 6</option>
+                  <option value="7">7 – Thalassemia Type 7</option>
+                </select>
+              </div>
+
+              <!-- Derived Features (auto-computed on server side) -->
+              <input type="hidden" name="age_thal_interaction" value="0" id="age_thal_hidden" />
+              <input type="hidden" name="bp_chol_ratio" value="0" id="bp_chol_hidden" />
+
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Right: Info Panel -->
+      <div class="col-lg-4">
+        <div class="hc-card mb-4 position-sticky" style="top:90px;">
+          <div class="card-header"><i class="bi bi-info-circle me-2 text-primary"></i>How It Works</div>
+          <div class="card-body">
+            <div class="d-flex gap-3 mb-3">
+              <div class="badge bg-primary rounded-circle" style="width:28px;height:28px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:0.8rem;">1</div>
+              <div class="small">Enter the patient's 14 clinical parameters</div>
+            </div>
+            <div class="d-flex gap-3 mb-3">
+              <div class="badge bg-primary rounded-circle" style="width:28px;height:28px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:0.8rem;">2</div>
+              <div class="small">6 ML models independently analyze the data</div>
+            </div>
+            <div class="d-flex gap-3 mb-3">
+              <div class="badge bg-primary rounded-circle" style="width:28px;height:28px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:0.8rem;">3</div>
+              <div class="small">Majority vote determines the final prediction</div>
+            </div>
+            <div class="d-flex gap-3 mb-4">
+              <div class="badge bg-primary rounded-circle" style="width:28px;height:28px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:0.8rem;">4</div>
+              <div class="small">Download a professional PDF report with causes & prevention</div>
+            </div>
+            <hr class="divider" />
+            <div class="text-center">
+              <button type="submit" class="btn btn-primary btn-lg w-100 py-3">
+                <i class="bi bi-cpu me-2"></i>Analyze Risk Now
+              </button>
+              <p class="text-muted small mt-3 mb-0">
+                <i class="bi bi-shield-check me-1 text-success"></i>
+                All data is processed securely and saved to your history.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Auto-compute derived features before form submit
+document.getElementById('prediction-form').addEventListener('submit', function() {
+  const age = parseFloat(document.querySelector('[name="age"]').value) || 0;
+  const thal = parseFloat(document.querySelector('[name="thal"]').value) || 0;
+  const bp = parseFloat(document.querySelector('[name="trestbps"]').value) || 1;
+  const chol = parseFloat(document.querySelector('[name="chol"]').value) || 1;
+  document.getElementById('age_thal_hidden').value = (age * thal).toFixed(0);
+  document.getElementById('bp_chol_hidden').value = (bp / chol).toFixed(4);
+});
+</script>
+{% endblock %}

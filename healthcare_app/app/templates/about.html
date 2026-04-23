@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}About – HeartCare AI{% endblock %}
+{% block content %}
+<div class="container section-py">
+  <!-- Hero -->
+  <div class="text-center mb-5">
+    <h1 class="section-heading gradient-text">About HeartCare AI</h1>
+    <p class="section-sub">A complete end-to-end healthcare AI system for cardiac risk prediction</p>
+  </div>
+
+  <!-- Project Overview -->
+  <div class="row g-4 mb-5">
+    <div class="col-lg-6 fade-up">
+      <div class="hc-card h-100">
+        <div class="card-header"><i class="bi bi-lightbulb me-2 text-primary"></i>Project Overview</div>
+        <div class="card-body">
+          <p class="text-muted">HeartCare AI is a full-stack healthcare analytics platform built as a final-year capstone project. It demonstrates the complete machine learning pipeline from raw clinical data to deployed web application — including EDA, model training, prediction, report generation, and doctor management.</p>
+          <p class="text-muted mb-0">The system uses 12,000 real patient records from the Heart Disease dataset (Cleveland-based) to train and compare 6 ML algorithms, then deploys the best model via a secure, role-based Flask web application.</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-6 fade-up">
+      <div class="hc-card h-100">
+        <div class="card-header"><i class="bi bi-gear me-2 text-primary"></i>Technical Stack</div>
+        <div class="card-body">
+          <div class="row g-3">
+            {% for cat, items in [
+              ('Backend', ['Flask', 'Flask-Login', 'Flask Blueprints', 'SQLite']),
+              ('ML & Data', ['Scikit-learn', 'Pandas', 'NumPy', 'Joblib']),
+              ('Visualization', ['Matplotlib', 'Seaborn']),
+              ('Frontend', ['Bootstrap 5', 'Bootstrap Icons', 'Vanilla JS']),
+              ('PDF', ['ReportLab']),
+              ('Security', ['Werkzeug Hashing', 'Session Management']),
+            ] %}
+            <div class="col-6">
+              <h6 class="small text-muted text-uppercase mb-1">{{ cat }}</h6>
+              {% for item in items %}
+              <span class="badge bg-dark border border-secondary me-1 mb-1">{{ item }}</span>
+              {% endfor %}
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Workflow -->
+  <h2 class="section-heading text-center mb-4 fade-up">System Workflow</h2>
+  <div class="row g-3 mb-5">
+    {% for step, icon, color, title, desc in [
+      (1, 'bi-database', 'primary', 'Data Loading & EDA', '12,000 patient records loaded, analysed for distributions, correlations, missing values, and outliers.'),
+      (2, 'bi-filter', 'info', 'Cleaning & Preprocessing', 'Duplicates removed, outliers clipped, features standardized, safe engineered features added.'),
+      (3, 'bi-cpu', 'success', 'Model Training', '6 ML algorithms trained with stratified split, cross-validation, and comparison across 5 metrics.'),
+      (4, 'bi-activity', 'warning', 'Risk Prediction', 'Patient inputs preprocessed identically, passed through all models; majority vote gives final prediction.'),
+      (5, 'bi-file-earmark-pdf', 'danger', 'PDF Report', 'Professional report with model-wise results, causes, prevention, and doctor details generated.'),
+      (6, 'bi-shield-lock', 'secondary', 'Secure Deployment', 'Role-based Flask app with admin, doctor, patient access control and SQLite persistence.'),
+    ] %}
+    <div class="col-md-6 col-lg-4 fade-up">
+      <div class="d-flex gap-3 p-3 hc-card h-100">
+        <div class="flex-shrink-0" style="width:48px;height:48px;border-radius:50%;background:rgba(var(--bs-{{color}}-rgb),0.15);display:flex;align-items:center;justify-content:center;">
+          <span class="fw-bold text-{{ color }}">{{ step }}</span>
+        </div>
+        <div>
+          <h6 class="fw-bold mb-1">{{ title }}</h6>
+          <p class="text-muted small mb-0">{{ desc }}</p>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Features List -->
+  <div class="hc-card fade-up">
+    <div class="card-header"><i class="bi bi-list-check me-2 text-primary"></i>Complete Feature List</div>
+    <div class="card-body">
+      <div class="row g-2">
+        {% set features = [
+          'Full EDA with 6 chart types: histograms, heatmap, box plots, count plots, feature vs target, importance',
+          'Data cleaning pipeline with audit log saved as text file',
+          'Train/test split (80/20) with stratification',
+          '5-fold cross-validation for robust evaluation',
+          '6 ML models: Random Forest, KNN, SVM, Gradient Boosting, Logistic Regression, Naive Bayes',
+          'Majority vote ensemble for final prediction',
+          'Individual model confidence scores (predict_proba)',
+          'ReportLab PDF generation with professional layout',
+          'PDF contains: patient info, model-wise results, causes, prevention, doctor details, disclaimer',
+          'Flask Blueprints: auth, main, admin, doctor, predict, report',
+          'SQLite database with SQLAlchemy ORM',
+          'Roles: Admin, Doctor, Patient with protected routes',
+          'Admin: create doctors, reset passwords, assign patients',
+          'Doctor: view assigned patients, download reports',
+          'Patient: submit data, view history, download PDF',
+          'Werkzeug password hashing for all accounts',
+          'Flask-Login for session management',
+          'Responsive Bootstrap 5 UI with dark medical theme',
+          'Animated confidence bars and counter effects',
+          'Mobile-friendly layout',
+          'Demo accounts pre-seeded (admin, 5 doctors)',
+          'Cleaned dataset exported as CSV and Excel',
+          'All models saved as .pkl files for inference',
+        ] %}
+        {% for feat in features %}
+        <div class="col-md-6">
+          <div class="d-flex gap-2">
+            <i class="bi bi-check-circle-fill text-success flex-shrink-0 mt-1" style="font-size:.85rem;"></i>
+            <span class="small text-muted">{{ feat }}</span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

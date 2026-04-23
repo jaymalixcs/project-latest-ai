@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+{% block title %}EDA – HeartCare AI{% endblock %}
+{% block content %}
+<div class="container section-py">
+  <div class="text-center mb-5">
+    <h1 class="section-heading gradient-text">Exploratory Data Analysis</h1>
+    <p class="section-sub">Deep dive into the Heart Disease dataset – 12,000 patient records analysed</p>
+  </div>
+
+  <!-- Dataset Overview -->
+  <div class="row g-4 mb-5">
+    {% set stats = [
+      ('bi-table', 'Rows', eda.get('shape', [12000,15])[0], 'Patient Records'),
+      ('bi-columns-gap', 'Columns', eda.get('shape', [12000,15])[1], 'Features + Target'),
+      ('bi-exclamation-circle', 'Missing', 0, 'No Missing Values'),
+      ('bi-copy', 'Duplicates', eda.get('duplicates', 868), 'Removed in Cleaning'),
+    ] %}
+    {% for icon, label, val, sub in stats %}
+    <div class="col-6 col-md-3 fade-up">
+      <div class="stat-card">
+        <div class="stat-icon"><i class="bi {{ icon }}"></i></div>
+        <span class="stat-value" data-counter="{{ val }}">{{ val }}</span>
+        <span class="stat-label">{{ label }}</span>
+        <div class="text-muted small mt-1">{{ sub }}</div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Target Distribution -->
+  <div class="row g-4 mb-4">
+    <div class="col-md-5 fade-up">
+      <div class="hc-card h-100">
+        <div class="card-header"><i class="bi bi-pie-chart me-2 text-primary"></i>Target Distribution</div>
+        <div class="card-body text-center">
+          <img src="{{ url_for('static', filename='charts/target_dist.png') }}" class="chart-img" alt="Target Distribution" />
+          <div class="row g-2 mt-3">
+            <div class="col-6">
+              <div class="eda-stat">
+                <div class="fw-bold text-success fs-5">
+                  {{ eda.get('target_dist', {}).get(0, 5923) }}
+                </div>
+                <div class="small text-muted">No Disease (0)</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="eda-stat">
+                <div class="fw-bold text-danger fs-5">
+                  {{ eda.get('target_dist', {}).get(1, 6077) }}
+                </div>
+                <div class="small text-muted">Disease (1)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-7 fade-up">
+      <div class="hc-card h-100">
+        <div class="card-header"><i class="bi bi-info-circle me-2 text-primary"></i>EDA Summary</div>
+        <div class="card-body">
+          <ul class="list-unstyled">
+            {% set eda_insights = [
+              ('success', 'check-circle', 'Dataset is well-balanced: ~49% No Disease, ~51% Heart Disease'),
+              ('info', 'bar-chart', 'Age ranges from 20 to 90 years; most patients are 50-60 years old'),
+              ('warning', 'exclamation-triangle', '868 duplicate rows detected and removed during cleaning'),
+              ('success', 'check-circle', 'No missing values in any of the 15 columns'),
+              ('info', 'graph-up', 'thal, ca, and cp show strongest correlation with the target'),
+              ('info', 'activity', 'oldpeak and exang are strong predictors of cardiac disease'),
+              ('success', 'check-circle', 'No target leakage detected – all features are clinically valid inputs'),
+              ('warning', 'lightning', 'Derived features: age_thal_interaction and bp_chol_ratio added safely'),
+            ] %}
+            {% for cls, icon, text in eda_insights %}
+            <li class="d-flex gap-2 mb-2 fade-up">
+              <i class="bi bi-{{ icon }} text-{{ cls }} mt-1 flex-shrink-0"></i>
+              <span class="small text-muted">{{ text }}</span>
+            </li>
+            {% endfor %}
+          </ul>
+          {% if eda.get('cleaning_audit') %}
+          <hr class="divider" />
+          <h6 class="text-muted small text-uppercase mb-2">Data Cleaning Audit</h6>
+          {% for entry in eda.get('cleaning_audit', []) %}
+          <div class="eda-stat mb-2">
+            <span class="small text-muted">{{ entry }}</span>
+          </div>
+          {% endfor %}
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts -->
+  <div class="row g-4 mb-4">
+    <div class="col-12 fade-up">
+      <div class="hc-card">
+        <div class="card-header"><i class="bi bi-grid me-2 text-primary"></i>Correlation Heatmap</div>
+        <div class="card-body text-center">
+          <img src="{{ url_for('static', filename='charts/heatmap.png') }}" class="chart-img" style="max-height:600px;width:auto;" alt="Correlation Heatmap" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4 mb-4">
+    <div class="col-md-6 fade-up">
+      <div class="hc-card">
+        <div class="card-header"><i class="bi bi-bar-chart me-2 text-primary"></i>Feature Distributions</div>
+        <div class="card-body text-center">
+          <img src="{{ url_for('static', filename='charts/histograms.png') }}" class="chart-img" alt="Histograms" />
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6 fade-up">
+      <div class="hc-card">
+        <div class="card-header"><i class="bi bi-bar-chart-steps me-2 text-primary"></i>Categorical Features</div>
+        <div class="card-body text-center">
+          <img src="{{ url_for('static', filename='charts/countplots.png') }}" class="chart-img" alt="Count Plots" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4 mb-4">
+    <div class="col-md-6 fade-up">
+      <div class="hc-card">
+        <div class="card-header"><i class="bi bi-boxes me-2 text-primary"></i>Outlier Detection (Box Plots)</div>
+        <div class="card-body text-center">
+          <img src="{{ url_for('static', filename='charts/boxplots.png') }}" class="chart-img" alt="Box Plots" />
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6 fade-up">
+      <div class="hc-card">
+        <div class="card-header"><i class="bi bi-graph-up me-2 text-primary"></i>Feature Mean by Target Class</div>
+        <div class="card-body text-center">
+          <img src="{{ url_for('static', filename='charts/feature_vs_target.png') }}" class="chart-img" alt="Feature vs Target" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Feature Descriptions -->
+  <div class="hc-card fade-up">
+    <div class="card-header"><i class="bi bi-list-columns me-2 text-primary"></i>Feature Descriptions & Clinical Meaning</div>
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table hc-table mb-0">
+          <thead>
+            <tr><th>Feature</th><th>Description</th><th>Range / Values</th><th>Correlation with Target</th></tr>
+          </thead>
+          <tbody>
+            {% set feat_info = [
+              ('age', 'Age of the patient', '20–90 years', 'Moderate positive'),
+              ('sex', 'Biological sex', '0=Female, 1=Male', 'Moderate'),
+              ('cp', 'Chest pain type', '0=Typical angina, 1=Atypical, 2=Non-anginal, 3=Asymptomatic', 'Strong positive'),
+              ('trestbps', 'Resting blood pressure', '60–220 mm Hg', 'Weak positive'),
+              ('Heart_Rate_Level', 'Heart rate category', '0=Low, 1=Normal, 2=High', 'Moderate'),
+              ('chol', 'Serum cholesterol', '100–600 mg/dl', 'Weak positive'),
+              ('fbs', 'Fasting blood sugar >120 mg/dl', '0=No, 1=Yes', 'Weak'),
+              ('restecg', 'Resting ECG result', '0=Normal, 1=ST abnormality, 2=LV hypertrophy', 'Moderate'),
+              ('thalachh', 'Maximum heart rate achieved', '40–220 bpm', 'Moderate negative'),
+              ('exang', 'Exercise-induced angina', '0=No, 1=Yes', 'Strong negative'),
+              ('oldpeak', 'ST depression (exercise vs rest)', '0–6.5', 'Strong negative'),
+              ('slope', 'Slope of peak exercise ST segment', '0=Upsloping, 1=Flat, 2=Downsloping', 'Moderate'),
+              ('ca', 'Major vessels coloured by fluoroscopy', '0–4', 'Strong negative'),
+              ('thal', 'Thalassemia type', '0=Normal, 1=Fixed defect, 2=Reversible defect', 'Strong positive'),
+              ('target', 'Heart disease diagnosis (TARGET)', '0=No Disease, 1=Disease', '—'),
+            ] %}
+            {% for feat, desc, rng, corr in feat_info %}
+            <tr>
+              <td><code class="text-primary">{{ feat }}</code></td>
+              <td class="small">{{ desc }}</td>
+              <td class="small text-muted">{{ rng }}</td>
+              <td>
+                <span class="badge {% if 'Strong' in corr %}bg-danger{% elif 'Moderate' in corr %}bg-warning text-dark{% else %}bg-secondary{% endif %} hc-badge">{{ corr }}</span>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

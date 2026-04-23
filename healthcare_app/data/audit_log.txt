@@ -1,0 +1,4 @@
+OK Standardized all column names to lowercase
+OK Removed 1232 rows with outliers (IQR method)
+OK Added engineered features: bp_chol_ratio, age_chol_interaction
+OK Saved cleaned dataset: 8,565 rows, 16 columns

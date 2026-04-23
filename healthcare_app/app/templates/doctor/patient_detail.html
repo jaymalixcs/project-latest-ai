@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Patient Detail – Doctor Panel{% endblock %}
+{% block content %}
+<div class="container section-py">
+  <div class="mb-4">
+    <a href="{{ url_for('doctor.profile') }}" class="text-muted small"><i class="bi bi-arrow-left me-1"></i>Back to My Patients</a>
+  </div>
+  <div class="row g-4">
+    <div class="col-md-4">
+      <div class="hc-card text-center p-4 mb-4">
+        <div class="doctor-avatar mx-auto mb-3" style="width:80px;height:80px;font-size:2rem;background:linear-gradient(135deg,#0ea5e9,#7c3aed);">
+          <i class="bi bi-person-fill"></i>
+        </div>
+        <h4 class="fw-bold mb-1">{{ patient.name }}</h4>
+        <p class="text-muted small mb-3">Patient ID: <code>{{ patient.patient_id }}</code></p>
+        <dl class="text-start small">
+          <dt class="text-muted">Age</dt><dd class="fw-semibold">{{ patient.age }} years</dd>
+          <dt class="text-muted">Sex</dt><dd class="fw-semibold">{% if patient.sex==1 %}Male{% else %}Female{% endif %}</dd>
+          <dt class="text-muted">Email</dt><dd class="fw-semibold">{{ patient.email or 'N/A' }}</dd>
+          <dt class="text-muted">Registered</dt><dd class="fw-semibold">{{ patient.created_at.strftime('%Y-%m-%d') }}</dd>
+          <dt class="text-muted">Total Predictions</dt><dd class="fw-semibold">{{ predictions|length }}</dd>
+        </dl>
+      </div>
+    </div>
+    <div class="col-md-8">
+      <h4 class="fw-bold mb-3">Prediction History</h4>
+      {% if predictions %}
+      <div class="hc-card mb-3">
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table hc-table mb-0">
+              <thead><tr><th>Report ID</th><th>Date</th><th>Prediction</th><th>Confidence</th><th>Actions</th></tr></thead>
+              <tbody>
+                {% for p in predictions %}
+                <tr>
+                  <td><code class="text-primary small">RPT-{{ '%05d'|format(p.id) }}</code></td>
+                  <td class="text-muted small">{{ p.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                  <td><span class="badge {% if p.final_prediction==1 %}bg-danger{% else %}bg-success{% endif %}">{{ p.risk_level }}</span></td>
+                  <td>{{ "%.1f"|format(p.confidence) }}%</td>
+                  <td>
+                    <a href="{{ url_for('report.view', pred_id=p.id) }}" class="btn btn-sm btn-outline-light me-1"><i class="bi bi-eye"></i></a>
+                    <a href="{{ url_for('report.download', pred_id=p.id) }}" class="btn btn-sm btn-primary"><i class="bi bi-download"></i></a>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      {% else %}
+      <div class="hc-card p-4 text-center">
+        <i class="bi bi-clipboard2-x fs-2 text-muted d-block mb-2"></i>
+        <p class="text-muted small mb-0">No predictions for this patient yet.</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

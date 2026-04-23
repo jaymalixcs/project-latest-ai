@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+{% block title %}Prediction Result – HeartCare AI{% endblock %}
+{% block content %}
+<div class="container section-py">
+
+  <!-- Risk Banner -->
+  <div class="row justify-content-center mb-5">
+    <div class="col-lg-10">
+      <div class="{% if final_pred == 1 %}risk-banner-high{% else %}risk-banner-low{% endif %} text-center p-5">
+        <div class="mb-3">
+          <i class="bi {{ info.risk_icon }} {% if final_pred == 1 %}text-danger{% else %}text-success{% endif %}"
+             style="font-size: 4rem; animation: pulse 1.5s infinite;"></i>
+        </div>
+        <h1 class="{% if final_pred == 1 %}risk-value-high{% else %}risk-value-low{% endif %} mb-2">
+          {{ info.risk_level }}
+        </h1>
+        <p class="fs-5 text-muted mb-1">
+          {% if final_pred == 1 %}
+            Clinical indicators suggest elevated cardiac risk. Immediate medical attention recommended.
+          {% else %}
+            Clinical indicators are within acceptable ranges. Maintain healthy lifestyle.
+          {% endif %}
+        </p>
+        <div class="mt-3">
+          <span class="badge {% if final_pred == 1 %}bg-danger{% else %}bg-success{% endif %} fs-6 py-2 px-4">
+            Confidence: {{ "%.1f"|format(overall_conf) }}%
+            ({{ model_results.values() | map(attribute='prediction') | list | sum }} / {{ model_results|length }} models voted Disease)
+          </span>
+        </div>
+        <div class="mt-4 d-flex justify-content-center gap-3 flex-wrap">
+          <a href="{{ url_for('report.download', pred_id=prediction_id) }}" class="btn btn-primary btn-lg">
+            <i class="bi bi-file-earmark-pdf me-2"></i>Download PDF Report
+          </a>
+          <a href="{{ url_for('report.view', pred_id=prediction_id) }}" class="btn btn-outline-light btn-lg">
+            <i class="bi bi-eye me-2"></i>View Full Report
+          </a>
+          <a href="{{ url_for('predict.predict_form') }}" class="btn btn-outline-light btn-lg">
+            <i class="bi bi-arrow-repeat me-2"></i>New Prediction
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+
+    <!-- Model-wise Results -->
+    <div class="col-lg-8">
+      <div class="hc-card mb-4">
+        <div class="card-header"><i class="bi bi-cpu me-2 text-primary"></i>Model-Wise Predictions</div>
+        <div class="card-body">
+          <div class="row g-3">
+            {% for mname, mval in model_results.items() %}
+            <div class="col-md-6 col-lg-4">
+              <div class="model-card {% if mval.prediction == 1 %}high-risk{% else %}low-risk{% endif %}">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                  <h6 class="fw-bold mb-0 small">{{ mname }}</h6>
+                  <span class="badge {% if mval.prediction == 1 %}bg-danger{% else %}bg-success{% endif %} hc-badge">
+                    {% if mval.prediction == 1 %}Disease{% else %}Normal{% endif %}
+                  </span>
+                </div>
+                {% if mval.confidence is not none %}
+                <div class="small text-muted mb-1">Confidence: {{ "%.1f"|format(mval.confidence) }}%</div>
+                <div class="confidence-bar">
+                  <div class="confidence-fill {% if mval.prediction == 1 %}bg-danger{% else %}bg-success{% endif %}"
+                       data-width="{{ mval.confidence|round(1) }}" style="width:0%"></div>
+                </div>
+                {% else %}
+                <div class="small text-muted">Probability not available</div>
+                {% endif %}
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Causes & Prevention -->
+      <div class="row g-4">
+        <div class="col-md-6">
+          <div class="hc-card h-100">
+            <div class="card-header text-danger"><i class="bi bi-exclamation-triangle me-2"></i>Contributing Factors</div>
+            <div class="card-body">
+              <ul class="list-unstyled mb-0">
+                {% for cause in info.causes %}
+                <li class="d-flex gap-2 mb-2">
+                  <i class="bi bi-dot text-danger mt-1 flex-shrink-0 fs-5"></i>
+                  <span class="small">{{ cause }}</span>
+                </li>
+                {% endfor %}
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="hc-card h-100">
+            <div class="card-header text-success"><i class="bi bi-shield-check me-2"></i>Prevention & Lifestyle</div>
+            <div class="card-body">
+              <ul class="list-unstyled mb-0">
+                {% for step in info.prevention %}
+                <li class="d-flex gap-2 mb-2">
+                  <i class="bi bi-check-circle-fill text-success mt-1 flex-shrink-0" style="font-size:0.9rem"></i>
+                  <span class="small">{{ step }}</span>
+                </li>
+                {% endfor %}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Next Actions -->
+      <div class="hc-card mt-4">
+        <div class="card-header"><i class="bi bi-arrow-right-circle me-2 text-primary"></i>Recommended Next Actions</div>
+        <div class="card-body">
+          <div class="row g-3">
+            {% for action in info.next_actions %}
+            <div class="col-md-6">
+              <div class="d-flex gap-2 align-items-start">
+                <span class="badge bg-primary rounded-circle flex-shrink-0"
+                      style="width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:0.7rem;">
+                  {{ loop.index }}
+                </span>
+                <span class="small">{{ action }}</span>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Panel -->
+    <div class="col-lg-4">
+
+      <!-- Patient Info -->
+      <div class="hc-card mb-4">
+        <div class="card-header"><i class="bi bi-person me-2 text-primary"></i>Patient Details</div>
+        <div class="card-body">
+          <dl class="row mb-0 small">
+            <dt class="col-5 text-muted">Name</dt><dd class="col-7 fw-semibold">{{ patient_name }}</dd>
+            <dt class="col-5 text-muted">Age</dt><dd class="col-7">{{ patient_age }} years</dd>
+            <dt class="col-5 text-muted">Sex</dt><dd class="col-7">{% if patient_sex == 1 %}Male{% else %}Female{% endif %}</dd>
+            <dt class="col-5 text-muted">Timestamp</dt><dd class="col-7">{{ timestamp }}</dd>
+            <dt class="col-5 text-muted">Report ID</dt><dd class="col-7"><code>RPT-{{ '%05d'|format(prediction_id) }}</code></dd>
+          </dl>
+        </div>
+      </div>
+
+      <!-- Assigned Doctor -->
+      {% if assigned_doctor %}
+      <div class="hc-card mb-4">
+        <div class="card-header"><i class="bi bi-person-badge me-2 text-primary"></i>Assigned Doctor</div>
+        <div class="card-body text-center">
+          <div class="doctor-avatar mx-auto mb-3" style="width:64px;height:64px;font-size:1.5rem;">
+            <i class="bi bi-person-fill"></i>
+          </div>
+          <h6 class="fw-bold mb-1">{{ assigned_doctor.name }}</h6>
+          <p class="text-muted small mb-2">{{ assigned_doctor.specialization }}</p>
+          <div class="eda-stat mb-2">
+            <i class="bi bi-hospital me-1 text-primary"></i>
+            <span class="small">{{ assigned_doctor.hospital }}</span>
+          </div>
+          <div class="eda-stat mb-2">
+            <i class="bi bi-telephone me-1 text-success"></i>
+            <span class="small">{{ assigned_doctor.phone }}</span>
+          </div>
+          <div class="eda-stat">
+            <i class="bi bi-envelope me-1 text-info"></i>
+            <span class="small">{{ assigned_doctor.email }}</span>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Input Summary -->
+      <div class="hc-card">
+        <div class="card-header"><i class="bi bi-list-check me-2 text-primary"></i>Input Summary</div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table hc-table small mb-0">
+              <thead><tr><th>Feature</th><th>Value</th></tr></thead>
+              <tbody>
+                {% for feat, (label, unit, mn, mx) in feature_labels.items() %}
+                {% set val = raw.get(feat, raw.get('heart_rate_level', 0)) %}
+                <tr>
+                  <td class="text-muted py-1">{{ label }}</td>
+                  <td class="fw-semibold py-1">{{ raw.get(feat, '—') }} <small class="text-muted">{{ unit.split(',')[0] }}</small></td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Disclaimer -->
+  <div class="alert mt-5" style="background:rgba(255,193,7,0.1);border:1px solid rgba(255,193,7,0.3);border-radius:12px;">
+    <i class="bi bi-exclamation-triangle text-warning me-2"></i>
+    <strong>Medical Disclaimer:</strong> This prediction is generated by an AI system and is for informational purposes only.
+    It does <strong>not</strong> constitute a medical diagnosis. Always consult a qualified healthcare professional.
+  </div>
+</div>
+
+<style>
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+}
+</style>
+{% endblock %}

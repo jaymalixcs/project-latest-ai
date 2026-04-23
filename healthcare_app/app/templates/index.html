@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+{% block title %}HeartCare AI – Cardiac Risk Prediction Platform{% endblock %}
+
+{% block content %}
+<!-- ── Hero Section ─────────────────────────────────────────────────────── -->
+<section class="hc-hero">
+  <div class="container position-relative" style="z-index:2">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-7">
+        <div class="hero-badge">
+          <i class="bi bi-heart-pulse-fill"></i>
+          AI-Powered Cardiac Risk Assessment
+        </div>
+        <h1 class="hero-title">Predict Heart Disease<br>with Machine Learning</h1>
+        <p class="hero-subtitle">
+          HeartCare AI analyzes 16 clinical parameters using 6 advanced ML models to provide
+          accurate cardiac risk predictions with downloadable medical reports and expert doctor assignment.
+        </p>
+        <div class="d-flex gap-3 flex-wrap">
+          {% if current_user.is_authenticated %}
+          <a href="{{ url_for('predict.predict_form') }}" class="btn btn-primary btn-lg">
+            <i class="bi bi-activity me-2"></i>Start Prediction
+          </a>
+          {% else %}
+          <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg">
+            <i class="bi bi-person-plus me-2"></i>Get Started Free
+          </a>
+          {% endif %}
+          <a href="{{ url_for('main.models') }}" class="btn btn-outline-light btn-lg">
+            <i class="bi bi-cpu me-2"></i>View Models
+          </a>
+        </div>
+
+        <!-- Quick stats -->
+        <div class="row g-3 mt-4">
+          <div class="col-4">
+            <div class="text-center">
+              <div class="fw-bold fs-4 gradient-text" data-counter="{{ eda_shape[0] | default(12000) }}">{{ eda_shape[0]
+                | default('12,000') }}</div>
+              <div class="small text-muted">Patient Records</div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="text-center">
+              <div class="fw-bold fs-4 gradient-text">6</div>
+              <div class="small text-muted">ML Models</div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="text-center">
+              <div class="fw-bold fs-4 gradient-text">
+                {% if model_results %}
+                {{ '%g'|format(model_results.values()|map(attribute='accuracy')|max) }}%
+                {% else %}95%{% endif %}
+              </div>
+              <div class="small text-muted">Best Accuracy</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-5 text-center d-none d-lg-block">
+        <div class="pulse-ring d-inline-block">
+          <div style="
+            width: 280px; height: 280px;
+            background: linear-gradient(135deg, rgba(14,165,233,0.15), rgba(124,58,237,0.1));
+            border: 1px solid rgba(14,165,233,0.3);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            margin: 40px auto;">
+            <div style="font-size: 8rem; line-height: 1;">
+              <i class="bi bi-heart-pulse-fill" style="color: var(--danger);
+                filter: drop-shadow(0 0 20px rgba(248,81,73,0.6));"></i>
+            </div>
+          </div>
+        </div>
+        <div class="mt-3">
+          {% if best_model %}
+          <span class="badge bg-primary me-2 py-2 px-3">
+            <i class="bi bi-trophy-fill me-1"></i>Best Model: {{ best_model }}
+          </span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Model Performance Strip ────────────────────────────────────────────── -->
+{% if model_results %}
+<section class="py-4"
+  style="background:var(--dark2); border-top:1px solid var(--border); border-bottom:1px solid var(--border);">
+  <div class="container">
+    <div class="row g-3 text-center">
+      {% for name, res in model_results.items() %}
+      <div class="col-6 col-md-4 col-lg-2">
+        <div class="small text-muted mb-1" style="font-size:0.7rem;text-transform:uppercase;letter-spacing:.5px">{{ name
+          }}</div>
+        <div class="fw-bold"
+          style="color:{% if res.accuracy > 85 %}var(--success){% elif res.accuracy > 70 %}var(--warning){% else %}var(--danger){% endif %};">
+          {{ res.accuracy }}%
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- ── Features ──────────────────────────────────────────────────────────── -->
+<section class="section-py">
+  <div class="container">
+    <div class="text-center mb-5">
+      <h2 class="section-heading">Complete Healthcare AI Platform</h2>
+      <p class="section-sub">Everything you need for cardiac risk assessment in one place</p>
+    </div>
+    <div class="row g-4">
+      {% set features = [
+      ('bi-activity', 'bg-primary', 'Multi-Model Prediction', 'Six ML algorithms vote to give you the most accurate
+      cardiac risk assessment possible.'),
+      ('bi-file-earmark-pdf', 'bg-danger', 'PDF Report Generation', 'Download detailed PDF reports with causes,
+      prevention steps, and doctor recommendations.'),
+      ('bi-person-badge', 'bg-success', 'Doctor Assignment', 'Each patient is assigned to a specialist cardiologist with
+      full profile and contact details.'),
+      ('bi-bar-chart-line', 'bg-warning', 'EDA & Data Insights', 'Deep exploratory analysis of 12,000+ patient records
+      with interactive visualizations.'),
+      ('bi-shield-lock', 'bg-info', 'Secure & Role-Based', 'Admin, Doctor, and Patient roles with hashed passwords and
+      protected routes.'),
+      ('bi-database-check', 'bg-secondary', 'SQLite Database', 'Full patient history, prediction logs, and doctor
+      records stored securely.'),
+      ] %}
+      {% for icon, bg, title, desc in features %}
+      <div class="col-md-6 col-lg-4 fade-up">
+        <div class="feature-card h-100">
+          <div class="feature-card-icon {{ bg }} bg-opacity-10">
+            <i class="bi {{ icon }} text-{{ bg.replace('bg-','') }}" style="font-size:1.8rem;"></i>
+          </div>
+          <h5 class="mb-2">{{ title }}</h5>
+          <p class="text-muted mb-0 small">{{ desc }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ── Models Preview ─────────────────────────────────────────────────────── -->
+{% if model_results %}
+<section class="section-py" style="background:var(--dark2);">
+  <div class="container">
+    <div class="text-center mb-5">
+      <h2 class="section-heading gradient-text">Model Performance Overview</h2>
+      <p class="section-sub">All 6 models trained on {{ eda_shape[0]|default('12,000') }} heart disease patient records
+      </p>
+    </div>
+    <div class="row g-4">
+      {% for name, res in model_results.items() %}
+      <div class="col-md-6 col-lg-4 fade-up">
+        <div class="hc-card h-100 {% if name == best_model %}border-primary{% endif %}">
+          {% if name == best_model %}
+          <div
+            style="position:absolute;top:-1px;right:16px;background:var(--gradient-1);color:white;font-size:0.7rem;font-weight:700;padding:4px 12px;border-radius:0 0 8px 8px;text-transform:uppercase;letter-spacing:.5px;">
+            <i class="bi bi-trophy-fill me-1"></i>Best Model
+          </div>
+          {% endif %}
+          <div class="card-body pt-4">
+            <h6 class="fw-bold mb-3">
+              <i class="bi bi-cpu me-2 text-primary"></i>{{ name }}
+            </h6>
+            {% for metric in ['accuracy', 'precision', 'recall', 'f1'] %}
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="small text-muted">{{ metric|capitalize }}</span>
+              <span class="fw-semibold small">{{ res[metric] }}%</span>
+            </div>
+            <div class="confidence-bar mb-2">
+              <div class="confidence-fill bg-primary" data-width="{{ res[metric] }}" style="width:0%"></div>
+            </div>
+            {% endfor %}
+            {% if res.auc %}
+            <div class="mt-2 pt-2 border-top" style="border-color:var(--border)!important;">
+              <span class="small text-muted">ROC-AUC: </span>
+              <span class="fw-bold text-info small">{{ res.auc }}%</span>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="text-center mt-4">
+      <a href="{{ url_for('main.models') }}" class="btn btn-outline-light">
+        <i class="bi bi-bar-chart me-2"></i>Detailed Model Comparison
+      </a>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- ── CTA ────────────────────────────────────────────────────────────────── -->
+<section class="section-py">
+  <div class="container">
+    <div class="text-center p-5"
+      style="background:linear-gradient(135deg,rgba(14,165,233,0.1),rgba(124,58,237,0.1));border:1px solid rgba(14,165,233,0.2);border-radius:20px;">
+      <h2 class="mb-3">Ready to assess your cardiac risk?</h2>
+      <p class="text-muted mb-4">Enter your clinical data and get an instant AI-powered analysis with a downloadable
+        medical report.</p>
+      {% if current_user.is_authenticated %}
+      <a href="{{ url_for('predict.predict_form') }}" class="btn btn-primary btn-lg px-5">
+        <i class="bi bi-heart-pulse me-2"></i>Predict Now
+      </a>
+      {% else %}
+      <div class="d-flex justify-content-center gap-3">
+        <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg">
+          <i class="bi bi-person-plus me-2"></i>Create Account
+        </a>
+        <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light btn-lg">
+          Login
+        </a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

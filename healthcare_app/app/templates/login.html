@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Login – HeartCare AI{% endblock %}
+{% block content %}
+<div class="auth-wrapper">
+  <div class="auth-card">
+    <div class="text-center mb-4">
+      <div class="brand-icon mx-auto mb-3" style="width:60px;height:60px;font-size:28px;border-radius:16px;">
+        <i class="bi bi-heart-pulse-fill"></i>
+      </div>
+      <h2 class="fw-bold mb-1">Welcome Back</h2>
+      <p class="text-muted small">Sign in to HeartCare AI</p>
+    </div>
+
+    <form method="POST" action="{{ url_for('auth.login') }}">
+      <div class="mb-3">
+        <label class="form-label">Username</label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="bi bi-person"></i></span>
+          <input type="text" name="username" class="form-control" placeholder="Enter username" required autofocus />
+        </div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Password</label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="bi bi-lock"></i></span>
+          <input type="password" name="password" id="pwd" class="form-control" placeholder="Enter password" required />
+          <button class="btn btn-outline-secondary" type="button" onclick="togglePwd()">
+            <i class="bi bi-eye" id="pwd-icon"></i>
+          </button>
+        </div>
+      </div>
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" name="remember" id="remember" />
+          <label class="form-check-label small" for="remember">Remember me</label>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary w-100 py-2">
+        <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
+      </button>
+    </form>
+
+    <hr class="divider my-4" />
+
+    <div class="text-center small text-muted mb-3">Demo Credentials</div>
+    <div class="row g-2">
+      <div class="col-4">
+        <div class="text-center p-2 rounded" style="background:var(--dark3);border:1px solid var(--border);">
+          <div class="fw-bold small text-danger">Admin</div>
+          <div class="text-muted" style="font-size:.7rem;">admin / admin@123</div>
+        </div>
+      </div>
+      <div class="col-4">
+        <div class="text-center p-2 rounded" style="background:var(--dark3);border:1px solid var(--border);">
+          <div class="fw-bold small text-primary">Doctor</div>
+          <div class="text-muted" style="font-size:.7rem;">arjun.sharma / doctor@123</div>
+        </div>
+      </div>
+      <div class="col-4">
+        <div class="text-center p-2 rounded" style="background:var(--dark3);border:1px solid var(--border);">
+          <div class="fw-bold small text-success">Patient</div>
+          <div class="text-muted" style="font-size:.7rem;">register below</div>
+        </div>
+      </div>
+    </div>
+
+    <p class="text-center text-muted small mt-4 mb-0">
+      Don't have an account?
+      <a href="{{ url_for('auth.register') }}" class="text-primary fw-semibold">Register here</a>
+    </p>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+function togglePwd() {
+  const pwd = document.getElementById('pwd');
+  const icon = document.getElementById('pwd-icon');
+  if (pwd.type === 'password') { pwd.type = 'text'; icon.className = 'bi bi-eye-slash'; }
+  else { pwd.type = 'password'; icon.className = 'bi bi-eye'; }
+}
+</script>
+{% endblock %}

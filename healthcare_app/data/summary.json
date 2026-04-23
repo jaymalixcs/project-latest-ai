@@ -1,0 +1,379 @@
+{
+  "eda": {
+    "shape": [
+      12000,
+      15
+    ],
+    "columns": [
+      "age",
+      "sex",
+      "cp",
+      "trestbps",
+      "Heart_Rate_Level",
+      "chol",
+      "fbs",
+      "restecg",
+      "thalachh",
+      "exang",
+      "oldpeak",
+      "slope",
+      "ca",
+      "thal",
+      "target"
+    ],
+    "missing": {
+      "age": 0,
+      "sex": 0,
+      "cp": 0,
+      "trestbps": 0,
+      "Heart_Rate_Level": 0,
+      "chol": 0,
+      "fbs": 0,
+      "restecg": 0,
+      "thalachh": 0,
+      "exang": 0,
+      "oldpeak": 0,
+      "slope": 0,
+      "ca": 0,
+      "thal": 0,
+      "target": 0
+    },
+    "duplicates": 868,
+    "dtypes": {
+      "age": "int64",
+      "sex": "int64",
+      "cp": "int64",
+      "trestbps": "int64",
+      "Heart_Rate_Level": "int64",
+      "chol": "int64",
+      "fbs": "int64",
+      "restecg": "int64",
+      "thalachh": "int64",
+      "exang": "int64",
+      "oldpeak": "float64",
+      "slope": "int64",
+      "ca": "int64",
+      "thal": "int64",
+      "target": "int64"
+    },
+    "target_dist": {
+      "1": 6077,
+      "0": 5923
+    },
+    "describe": {
+      "age": {
+        "count": 12000.0,
+        "mean": 54.15,
+        "std": 11.42,
+        "min": 20.0,
+        "25%": 50.0,
+        "50%": 50.0,
+        "75%": 60.0,
+        "max": 90.0
+      },
+      "sex": {
+        "count": 12000.0,
+        "mean": 0.68,
+        "std": 0.47,
+        "min": 0.0,
+        "25%": 0.0,
+        "50%": 1.0,
+        "75%": 1.0,
+        "max": 1.0
+      },
+      "cp": {
+        "count": 12000.0,
+        "mean": 1.19,
+        "std": 1.12,
+        "min": 0.0,
+        "25%": 0.0,
+        "50%": 1.0,
+        "75%": 2.0,
+        "max": 3.0
+      },
+      "trestbps": {
+        "count": 12000.0,
+        "mean": 131.48,
+        "std": 20.86,
+        "min": 60.0,
+        "25%": 120.0,
+        "50%": 120.0,
+        "75%": 140.0,
+        "max": 220.0
+      },
+      "Heart_Rate_Level": {
+        "count": 12000.0,
+        "mean": 1.48,
+        "std": 0.61,
+        "min": 0.0,
+        "25%": 1.0,
+        "50%": 2.0,
+        "75%": 2.0,
+        "max": 2.0
+      },
+      "chol": {
+        "count": 12000.0,
+        "mean": 245.76,
+        "std": 50.51,
+        "min": 100.0,
+        "25%": 200.0,
+        "50%": 250.0,
+        "75%": 275.0,
+        "max": 600.0
+      },
+      "fbs": {
+        "count": 12000.0,
+        "mean": 0.19,
+        "std": 0.39,
+        "min": 0.0,
+        "25%": 0.0,
+        "50%": 0.0,
+        "75%": 0.0,
+        "max": 1.0
+      },
+      "restecg": {
+        "count": 12000.0,
+        "mean": 0.61,
+        "std": 0.66,
+        "min": 0.0,
+        "25%": 0.0,
+        "50%": 1.0,
+        "75%": 1.0,
+        "max": 2.0
+      },
+      "thalachh": {
+        "count": 12000.0,
+        "mean": 149.22,
+        "std": 25.11,
+        "min": 40.0,
+        "25%": 130.0,
+        "50%": 150.0,
+        "75%": 170.0,
+        "max": 220.0
+      },
+      "exang": {
+        "count": 12000.0,
+        "mean": 0.34,
+        "std": 0.47,
+        "min": 0.0,
+        "25%": 0.0,
+        "50%": 0.0,
+        "75%": 1.0,
+        "max": 1.0
+      },
+      "oldpeak": {
+        "count": 12000.0,
+        "mean": 1.08,
+        "std": 1.18,
+        "min": 0.0,
+        "25%": 0.0,
+        "50%": 1.0,
+        "75%": 2.0,
+        "max": 6.5
+      },
+      "slope": {
+        "count": 12000.0,
+        "mean": 1.43,
+        "std": 0.68,
+        "min": 0.0,
+        "25%": 1.0,
+        "50%": 1.0,
+        "75%": 2.0,
+        "max": 3.0
+      },
+      "ca": {
+        "count": 12000.0,
+        "mean": 0.86,
+        "std": 1.13,
+        "min": 0.0,
+        "25%": 0.0,
+        "50%": 0.0,
+        "75%": 1.0,
+        "max": 4.0
+      },
+      "thal": {
+        "count": 12000.0,
+        "mean": 2.74,
+        "std": 1.48,
+        "min": 0.0,
+        "25%": 2.0,
+        "50%": 2.0,
+        "75%": 3.0,
+        "max": 7.0
+      },
+      "target": {
+        "count": 12000.0,
+        "mean": 0.51,
+        "std": 0.5,
+        "min": 0.0,
+        "25%": 0.0,
+        "50%": 1.0,
+        "75%": 1.0,
+        "max": 1.0
+      }
+    },
+    "cleaning_audit": [
+      "Removed 868 duplicate rows  (12000 -> 11132)",
+      "Standardised all column names to lowercase_snake_case",
+      "No missing values detected \u2013 no imputation needed",
+      "Added derived features: age_thal_interaction, bp_chol_ratio",
+      "Saved cleaned dataset: 11,132 rows, 17 columns"
+    ],
+    "cleaned_shape": [
+      11132,
+      17
+    ]
+  },
+  "model_results": {
+    "Random Forest": {
+      "accuracy": 90.57,
+      "precision": 90.38,
+      "recall": 90.87,
+      "f1": 90.62,
+      "auc": 97.14,
+      "cv_f1_mean": 90.83,
+      "cv_f1_std": 1.34,
+      "confusion_matrix": [
+        [
+          1002,
+          108
+        ],
+        [
+          102,
+          1015
+        ]
+      ]
+    },
+    "KNN": {
+      "accuracy": 89.4,
+      "precision": 87.24,
+      "recall": 92.39,
+      "f1": 89.74,
+      "auc": 95.97,
+      "cv_f1_mean": 88.84,
+      "cv_f1_std": 0.46,
+      "confusion_matrix": [
+        [
+          959,
+          151
+        ],
+        [
+          85,
+          1032
+        ]
+      ]
+    },
+    "SVM": {
+      "accuracy": 88.5,
+      "precision": 88.13,
+      "recall": 89.08,
+      "f1": 88.6,
+      "auc": 94.82,
+      "cv_f1_mean": 87.72,
+      "cv_f1_std": 0.96,
+      "confusion_matrix": [
+        [
+          976,
+          134
+        ],
+        [
+          122,
+          995
+        ]
+      ]
+    },
+    "Gradient Boosting": {
+      "accuracy": 88.77,
+      "precision": 88.06,
+      "recall": 89.79,
+      "f1": 88.92,
+      "auc": 95.82,
+      "cv_f1_mean": 88.27,
+      "cv_f1_std": 0.73,
+      "confusion_matrix": [
+        [
+          974,
+          136
+        ],
+        [
+          114,
+          1003
+        ]
+      ]
+    },
+    "Logistic Regression": {
+      "accuracy": 73.19,
+      "precision": 71.52,
+      "recall": 77.35,
+      "f1": 74.32,
+      "auc": 79.78,
+      "cv_f1_mean": 73.94,
+      "cv_f1_std": 0.73,
+      "confusion_matrix": [
+        [
+          766,
+          344
+        ],
+        [
+          253,
+          864
+        ]
+      ]
+    },
+    "Naive Bayes": {
+      "accuracy": 72.29,
+      "precision": 69.84,
+      "recall": 78.78,
+      "f1": 74.04,
+      "auc": 78.75,
+      "cv_f1_mean": 73.32,
+      "cv_f1_std": 0.46,
+      "confusion_matrix": [
+        [
+          730,
+          380
+        ],
+        [
+          237,
+          880
+        ]
+      ]
+    }
+  },
+  "best_model": "Random Forest",
+  "features": [
+    "age",
+    "sex",
+    "cp",
+    "trestbps",
+    "heart_rate_level",
+    "chol",
+    "fbs",
+    "restecg",
+    "thalachh",
+    "exang",
+    "oldpeak",
+    "slope",
+    "ca",
+    "thal",
+    "age_thal_interaction",
+    "bp_chol_ratio"
+  ],
+  "feature_meta": {
+    "age": "Age of the patient (years)",
+    "sex": "Sex (1=Male, 0=Female)",
+    "cp": "Chest Pain Type (0-3)",
+    "trestbps": "Resting Blood Pressure (mm Hg)",
+    "Heart_Rate_Level": "Heart Rate Level (0=Low, 1=Normal, 2=High)",
+    "chol": "Serum Cholesterol (mg/dl)",
+    "fbs": "Fasting Blood Sugar > 120 mg/dl (1=True, 0=False)",
+    "restecg": "Resting ECG Results (0-2)",
+    "thalachh": "Max Heart Rate Achieved (bpm)",
+    "exang": "Exercise-Induced Angina (1=Yes, 0=No)",
+    "oldpeak": "ST Depression Induced by Exercise",
+    "slope": "Slope of Peak Exercise ST Segment (0-3)",
+    "ca": "Number of Major Vessels Coloured by Flourosopy (0-4)",
+    "thal": "Thalassemia (0,1,2,3,6,7)",
+    "target": "Heart Disease (1=Disease, 0=No Disease)"
+  }
+}
